@@ -138,6 +138,8 @@ curl -fsSL https://claude.ai/install.sh | bash
 | Super+U | Lock |
 | Super+Shift+Q | Close window |
 | Shift+Ctrl+S | Screenshot a region |
+| Super+Shift+P | Keep session on/off (swap for hibernate, see `session-keep`); also a click on waybar's swap module |
+| Super+Shift+I | Hibernate now (needs keep session on) |
 | Super+Down / Super+Up | Warmer / cooler screen, 100K per press (hyprsunset) |
 | Super+- | Switch keyboard: Danish / Schwponese (Glagolitic letters) |
 | Space (on the dashboard) | System panel with btop |
@@ -156,6 +158,15 @@ curl -fsSL https://claude.ai/install.sh | bash
   which Proton needs), and on exit encrypts those sites' cookies again
   and deletes everything else. So you skip 2FA without keeping history or other site data. Run
   `zen-login --setup` once to create its gpg key; you type its passphrase when zen-login starts.
+- `session-keep` (Super+Shift+P): the system has no swap, so a shutdown wipes the session. This turns on a
+  RAM-sized `/swapfile` (on the encrypted root) so the session can be hibernated: the battery script
+  hibernates at 3%, or press Super+Shift+I. Pressing it again deletes the file. Waybar and the dashboard
+  show whether it's on. Root-only setup, once:
+
+  ```bash
+  echo 'add_dracutmodules+=" resume "' | sudo tee /etc/dracut.conf.d/resume.conf && sudo dracut-rebuild
+  echo 'r /swapfile' | sudo tee /etc/tmpfiles.d/swapfile.conf   # a cold boot deletes a leftover swap file
+  ```
 
 ## Zen
 

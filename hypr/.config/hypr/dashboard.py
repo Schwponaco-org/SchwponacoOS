@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-# Workspace 1 dashboard: VPN, Wi-Fi and battery status, time and date, Claude usage limits.
+# Workspace 1 dashboard: VPN, Wi-Fi, battery and keep-session swap status, time and date, Claude usage limits.
 # Space toggles a system panel: CPU, memory and disk rings over btop's process view.
 #
 # Data sources:
 #   - VPN: ~/.local/bin/waybar-vpn (scripts package); Wi-Fi: nmcli (networkmanager)
+#   - swap: /proc/swaps, on while ~/.local/bin/session-keep has /swapfile active
 #   - battery: /sys/class/power_supply/BAT0; power profile: powerprofilesctl (power-profiles-daemon)
 #   - Claude limits: https://api.anthropic.com/api/oauth/usage, the undocumented endpoint behind Claude's
 #     usage page, signed in with terminal Claude Code's login (~/.claude/.credentials.json; run `claude` now
@@ -92,6 +93,10 @@ def network():
 def power_profile():
     out = subprocess.run(["powerprofilesctl", "get"], capture_output=True, text=True).stdout.strip()
     return {"power-saver": "Saver", "balanced": "Balanced", "performance": "Performance"}.get(out, out or "Unknown")
+
+
+def swap():
+    return "On" if any(l.startswith("/swapfile ") for l in read("/proc/swaps").splitlines()) else "Off"
 
 
 def battery():
@@ -219,7 +224,7 @@ class Dashboard(Gtk.ApplicationWindow):
 
         self.status_bar = status = Gtk.Box(css_classes=["status"], spacing=48)
         self.status = {}
-        for key in ("VPN", "Wi-Fi", "Battery", "Power"):
+        for key in ("VPN", "Wi-Fi", "Battery", "Power", "Swap"):
             item = Gtk.Box(spacing=8)
             item.append(Gtk.Label(label=key, css_classes=["key"]))
             self.status[key] = Gtk.Label()
@@ -383,6 +388,7 @@ class Dashboard(Gtk.ApplicationWindow):
         self.status["Wi-Fi"].set_label(network())
         self.status["Battery"].set_label(battery())
         self.status["Power"].set_label(power_profile())
+        self.status["Swap"].set_label(swap())
         return True
 
     def poll_usage(self):

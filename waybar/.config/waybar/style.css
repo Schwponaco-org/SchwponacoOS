@@ -32,16 +32,18 @@
     background-color: #eb4d4b;
 }
 
-/* scratchpads: icons in the same colours as the workspace blocks (hidden / open) */
+/* scratchpads and keep-session swap: icons in the same colours as the workspace blocks (off / on) */
 #custom-claude,
-#custom-magic {
+#custom-magic,
+#custom-swap {
     padding: 0px 6px;
     margin: 0px 2px;
     color: rgb(17, 17, 17);
 }
 
 #custom-claude.active,
-#custom-magic.active {
+#custom-magic.active,
+#custom-swap.active {
     color: #BBBBBB;
 }
 
@@ -51,6 +53,10 @@
 
 #custom-wireguard {
     margin-left: 50px;
+}
+
+#custom-swap {
+    margin-left: 40px;
 }
 
 #clock,

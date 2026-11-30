@@ -344,6 +344,11 @@ hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = tr
 
 hl.bind("SHIFT + CTRL + S", hl.dsp.exec_cmd("~/.local/bin/screenshot"))
 
+-- Keep session: swap on so it can hibernate (at 3% battery or by hand); off deletes the swap (session-keep)
+hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd("~/.local/bin/session-keep"))
+-- Hibernate now; only works while keep session is on (with no swap, systemd refuses and says so)
+hl.bind(mainMod .. " + SHIFT + I", hl.dsp.exec_cmd("systemctl hibernate || notify-send -a session 'Cannot hibernate' 'Turn on keep session first (Super+Shift+P)'"))
+
 -- Danish <-> Schwponese (Glagolitic) keyboard, with a popup naming the active one
 hl.bind(mainMod .. " + minus", hl.dsp.exec_cmd(
   "hyprctl switchxkblayout all next >/dev/null; notify-send -a keyboard -u low -t 1200 -h string:x-dunst-stack-tag:keyboard \"$(hyprctl devices | awk -F': ' '/active keymap/ { print ($2 ~ /Glagolitic/ ? \"Schwponese\" : $2); exit }')\""))

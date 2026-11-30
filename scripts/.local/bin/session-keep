@@ -1,0 +1,18 @@
+#!/bin/sh
+# Toggles "keep session" mode (Super+Shift+P, or click the swap module in waybar). On: a swap file the
+# size of RAM, so the session can be hibernated; battery-notify.sh then hibernates at 3% instead of letting
+# the laptop die, and Super+Shift+I hibernates by hand. Off (the default after every boot): the swap file is deleted, so
+# nothing of the session is left on disk.
+# The file sits on the LUKS-encrypted root, so a hibernate image can only be read with the disk passphrase.
+# Needs root, asked once per toggle by pkexec (lxqt-policykit-agent).
+# Root-only setup this relies on is in README.md under "Scripts".
+f=/swapfile
+if grep -q "^$f " /proc/swaps; then
+    pkexec sh -c "swapoff $f && rm $f" &&
+        notify-send -a session "Keep session: off" "Swap removed, a shutdown wipes the session"
+else
+    size=$(awk '/MemTotal/ {print $2 * 1024}' /proc/meminfo)
+    pkexec sh -c "rm -f $f && mkswap -q --file --size $size $f && swapon $f" &&
+        notify-send -a session "Keep session: on" "Hibernates at 3% battery, or press Super+Shift+I"
+fi
+pkill -RTMIN+9 waybar  # refresh the swap module now

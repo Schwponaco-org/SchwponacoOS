@@ -3,7 +3,8 @@
 # Generated, not committed: it contains Anthropic's Clawd artwork. Run once on a new system:
 #   U+E000  Claude Code's Clawd mascot (square pixels)
 #   U+E001  md-square_rounded_outline from JetBrainsMono Nerd Font
-# Both are scaled to the exact height and vertical position of the Nerd Font Wi-Fi icon,
+#   U+E002  md-disc from JetBrainsMono Nerd Font (the keep-session swap module)
+# All are scaled to the exact height and vertical position of the Nerd Font Wi-Fi icon,
 # keeping their own proportions, so they sit at the same size as the bar's other icons.
 # Data: the Nerd Font comes from the ttf-jetbrains-mono-nerd package; Clawd is the pixel grid below.
 # Needs python-fonttools. Run it again after a Nerd Font update, then restart waybar.
@@ -67,12 +68,13 @@ for r, row in enumerate(GRID):
             c += 1
 add('clawd', 0xE000, pen.glyph(), len(GRID[0]) * px)
 
-# Scratchpad square: the Nerd glyph scaled evenly to the same height
-sx0, sy0, sx1, sy1 = bounds(0xF14FC)
-k = HEIGHT / (sy1 - sy0)
-pen = TTGlyphPen(None)
-nerd_glyphs[cmap[0xF14FC]].draw(TransformPen(pen, (k, 0, 0, k, MARGIN - sx0 * k, BOTTOM - sy0 * k)))
-add('square', 0xE001, pen.glyph(), (sx1 - sx0) * k)
+# Nerd glyphs scaled evenly to the same height
+for name, cp, src in (('square', 0xE001, 0xF14FC), ('disc', 0xE002, 0xF05EE)):
+    sx0, sy0, sx1, sy1 = bounds(src)
+    k = HEIGHT / (sy1 - sy0)
+    pen = TTGlyphPen(None)
+    nerd_glyphs[cmap[src]].draw(TransformPen(pen, (k, 0, 0, k, MARGIN - sx0 * k, BOTTOM - sy0 * k)))
+    add(name, cp, pen.glyph(), (sx1 - sx0) * k)
 
 f['maxp'].numGlyphs = len(f.getGlyphOrder())
 for rec in f['name'].names:
@@ -82,5 +84,5 @@ for rec in f['name'].names:
 out = os.path.expanduser('~/.local/share/fonts/ScratchpadIcons.ttf')
 os.makedirs(os.path.dirname(out), exist_ok=True)
 f.save(out)
-for n in ('clawd', 'square'):
+for n in ('clawd', 'square', 'disc'):
     g = f['glyf'][n]; print(n, 'height', g.yMax - g.yMin, 'width', g.xMax - g.xMin, 'y', g.yMin, g.yMax)
