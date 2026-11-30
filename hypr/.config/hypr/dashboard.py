@@ -253,6 +253,7 @@ class Dashboard(Gtk.ApplicationWindow):
         self.stats = Gtk.Revealer(transition_type=Gtk.RevealerTransitionType.CROSSFADE,
                                   transition_duration=150, valign=Gtk.Align.CENTER, hexpand=False)
         self.narrow = False
+        self.filtering = False  # btop's proc filter field is open: Space is typed, not a toggle
         self.system, self.meters = [], None  # panel is built on first open: labels styled while hidden keep stale font sizes
         row.append(self.stats)
         self.box.append(row)
@@ -316,6 +317,7 @@ class Dashboard(Gtk.ApplicationWindow):
     def btop_exited(self, term, status):
         # quit from inside btop (q): close the panel, a fresh one starts on the next open
         self.btop = None
+        self.filtering = False
         self.show_stats(False)
 
     def show_stats(self, show):
@@ -350,9 +352,14 @@ class Dashboard(Gtk.ApplicationWindow):
 
     def on_key(self, controller, keyval, keycode, state):
         # Space opens and closes the panel; every other key goes to btop
+        # shortcut: follows btop's filter field by its keys (f or / opens, Enter or Esc closes); a mouse click out of it isn't seen
+        if self.filtering:
+            self.filtering = keyval not in (Gdk.KEY_Return, Gdk.KEY_KP_Enter, Gdk.KEY_Escape)
+            return False
         if keyval == Gdk.KEY_space:
             self.show_stats(not self.stats.get_reveal_child())
             return True
+        self.filtering = self.stats.get_reveal_child() and keyval in (Gdk.KEY_f, Gdk.KEY_slash)
         return False
 
     def poll_stats(self):
