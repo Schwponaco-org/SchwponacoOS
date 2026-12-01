@@ -59,6 +59,16 @@ user_pref("browser.startup.homepage_override.mstone", "ignore");
 """
 
 
+def no_little_window(profile):
+    """Zen 1.25+ opens urls from outside (our command line) in a separate "Little Zen" window. Only a
+    profile file turns that off: zen-space-routing.jsonlz4 (mozLz40), here one uncompressed lz4 block."""
+    data = json.dumps({"routes": [], "defaultRouteExternal": "most-recent-space"}).encode()
+    n = len(data) - 15  # the lz4 token: literal length 15 plus extra bytes of 255 and the remainder
+    block = bytes([0xF0]) + b"\xff" * (n // 255) + bytes([n % 255]) + data
+    with open(os.path.join(profile, "zen-space-routing.jsonlz4"), "wb") as f:
+        f.write(b"mozLz40\0" + len(data).to_bytes(4, "little") + block)
+
+
 def sites():
     """{domain: keeps storage} from the sites file."""
     out = {}
@@ -212,6 +222,7 @@ def run(urls):
             with tarfile.open(bundle) as tar:
                 tar.extractall(profile, filter="data")  # "data": nothing can land outside the profile
             os.remove(bundle)
+        no_little_window(profile)
 
         # --new-instance: separate from your normal Zen, but unlike --no-remote it still takes urls
         # from a second zen-login (above)
