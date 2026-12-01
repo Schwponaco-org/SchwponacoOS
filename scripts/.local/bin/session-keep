@@ -1,12 +1,23 @@
 #!/bin/sh
 # Toggles "keep session" mode (Super+Shift+P, or click the swap module in waybar). On: a swap file the
 # size of RAM, so the session can be hibernated; battery-notify.sh then hibernates at 3% instead of letting
-# the laptop die, and Super+Shift+I hibernates by hand. Off (the default after every boot): the swap file is deleted, so
-# nothing of the session is left on disk.
+# the laptop die, and Super+Shift+I hibernates by hand (both run `session-keep hibernate`).
+# Off (the default after every boot): the swap file is deleted, so nothing of the session is left on disk.
 # The file sits on the LUKS-encrypted root, so a hibernate image can only be read with the disk passphrase.
 # Needs root, asked once per toggle by pkexec (lxqt-policykit-agent).
 # Root-only setup this relies on is in README.md under "Scripts".
 f=/swapfile
+if [ "$1" = hibernate ]; then  # Super+Shift+I and battery-notify.sh
+    # A kernel update deletes the running kernel's modules folder; the new kernel can't load this one's image
+    if [ ! -d "/usr/lib/modules/$(uname -r)" ]; then
+        notify-send -a session -u critical -h string:x-dunst-stack-tag:session "Cannot hibernate" \
+            "The kernel was updated, so the session wouldn't come back. Save your work; it's lost at the next shutdown"
+        exit 1
+    fi
+    systemctl hibernate || notify-send -a session -h string:x-dunst-stack-tag:session "Cannot hibernate" \
+        "Turn on keep session first (Super+Shift+P)"
+    exit
+fi
 if grep -q "^$f " /proc/swaps; then
     pkexec sh -c "swapoff $f && rm $f" &&
         notify-send -a session "Keep session: off" "Swap removed, a shutdown wipes the session"

@@ -22,7 +22,7 @@ while :; do
     if [ "$status" = Discharging ]; then
         # Keep-session mode (~/.local/bin/session-keep) is on: save the session to disk before the battery dies.
         if [ "$cap" -le 3 ] && grep -q '^/swapfile ' /proc/swaps; then
-            systemctl hibernate
+            ~/.local/bin/session-keep hibernate
         fi
         if [ "$cap" -le 5 ] && [ "$warned" -gt 5 ]; then
             notify-send -a battery -u critical -h string:x-dunst-stack-tag:battery "Battery critical" "$cap% left, plug in now"

@@ -346,8 +346,8 @@ hl.bind("SHIFT + CTRL + S", hl.dsp.exec_cmd("~/.local/bin/screenshot"))
 
 -- Keep session: swap on so it can hibernate (at 3% battery or by hand); off deletes the swap (session-keep)
 hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd("~/.local/bin/session-keep"))
--- Hibernate now; only works while keep session is on (with no swap, systemd refuses and says so)
-hl.bind(mainMod .. " + SHIFT + I", hl.dsp.exec_cmd("systemctl hibernate || notify-send -a session 'Cannot hibernate' 'Turn on keep session first (Super+Shift+P)'"))
+-- Hibernate now; needs keep session on and no kernel update since boot (session-keep says which)
+hl.bind(mainMod .. " + SHIFT + I", hl.dsp.exec_cmd("~/.local/bin/session-keep hibernate"))
 
 -- Danish <-> Schwponese (Glagolitic) keyboard, with a popup naming the active one
 hl.bind(mainMod .. " + minus", hl.dsp.exec_cmd(

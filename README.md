@@ -161,7 +161,8 @@ curl -fsSL https://claude.ai/install.sh | bash
 - `session-keep` (Super+Shift+P): the system has no swap, so a shutdown wipes the session. This turns on a
   RAM-sized `/swapfile` (on the encrypted root) so the session can be hibernated: the battery script
   hibernates at 3%, or press Super+Shift+I. Pressing it again deletes the file. Waybar and the dashboard
-  show whether it's on. Root-only setup, once:
+  show whether it's on. After a kernel update, hibernating is refused until you reboot: the new kernel
+  can't resume a session saved by the old one. Root-only setup, once:
 
   ```bash
   echo 'add_dracutmodules+=" resume "' | sudo tee /etc/dracut.conf.d/resume.conf && sudo dracut-rebuild
