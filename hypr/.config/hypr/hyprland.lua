@@ -110,6 +110,11 @@ hl.config({
 
 -- MISC --
 
+hl.config({
+  binds = {
+    hide_special_on_workspace_change = true,  -- switching workspace closes any open scratchpad
+  },
+})
 
 
 -- INPUT --
