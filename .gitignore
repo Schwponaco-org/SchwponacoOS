@@ -2,6 +2,9 @@
 __pycache__/
 *.pyc
 *.bak
+# superfile drops its stock themes in here; only our own theme is tracked
+superfile/.config/superfile/theme/*
+!superfile/.config/superfile/theme/swag.toml
 
 # --- Built locally, never committed (see SENSITIVE.md) ---
 # Fonts: Helvetica Neue is licensed, and ScratchpadIcons.ttf contains Anthropic's Clawd artwork
